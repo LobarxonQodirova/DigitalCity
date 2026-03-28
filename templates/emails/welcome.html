@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Raqamli Tuproqqal'a</h1>
+        <p>Xush kelibsiz!</p>
+    </div>
+    <div class="content">
+        <h2>Salom, {{ user.first_name|default:user.username }}!</h2>
+        <p>
+            Raqamli Tuproqqal'a platformasiga xush kelibsiz! 
+            Bizning platformada siz shahringizdagi barcha xizmatlarni topishingiz va foydalanishingiz mumkin.
+        </p>
+        <p>
+            Platformadan foydalanish uchun quyidagi havolani bosing:
+        </p>
+        <p style="text-align: center;">
+            <a href="{{ login_url }}" class="button">Platformaga kirish</a>
+        </p>
+        <p>
+            Bizning xizmatlarimiz:
+        </p>
+        <ul>
+            <li>Ovqatlanish joylari</li>
+            <li>Sartarosh / Go'zallik salonlari</li>
+            <li>Tibbiy klinikalar</li>
+            <li>Uyga chaqirish xizmatlari</li>
+            <li>Va boshqalar...</li>
+        </ul>
+        <p>
+            Savollaringiz bo'lsa, biz bilan bog'laning: info@tuproqqala.uz
+        </p>
+    </div>
+    <div class="footer">
+        <p>&copy; 2024 Raqamli Tuproqqal'a. Barcha huquqlar himoyalangan.</p>
+    </div>
+</body>
+</html>
+

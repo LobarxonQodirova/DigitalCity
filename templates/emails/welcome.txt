@@ -1,0 +1,22 @@
+Raqamli Tuproqqal'a - Xush kelibsiz!
+
+Salom, {{ user.first_name|default:user.username }}!
+
+Raqamli Tuproqqal'a platformasiga xush kelibsiz! 
+Bizning platformada siz shahringizdagi barcha xizmatlarni topishingiz va foydalanishingiz mumkin.
+
+Platformadan foydalanish uchun quyidagi havolani bosing:
+{{ login_url }}
+
+Bizning xizmatlarimiz:
+- Ovqatlanish joylari
+- Sartarosh / Go'zallik salonlari
+- Tibbiy klinikalar
+- Uyga chaqirish xizmatlari
+- Va boshqalar...
+
+Savollaringiz bo'lsa, biz bilan bog'laning: info@tuproqqala.uz
+
+---
+© 2024 Raqamli Tuproqqal'a. Barcha huquqlar himoyalangan.
+

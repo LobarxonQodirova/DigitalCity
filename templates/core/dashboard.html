@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Raqamli Tuproqqal'a{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+    }
+    
+    .notification-item {
+        transition: all 0.2s ease;
+    }
+    
+    .notification-item:hover {
+        background-color: rgba(102, 126, 234, 0.05);
+    }
+    
+    .notification-item.unread {
+        border-left: 4px solid #667eea;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold mb-2">
+            <i class="fas fa-tachometer-alt mr-3 text-purple-600"></i>
+            Dashboard
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400">
+            Xush kelibsiz, {{ user.first_name|default:user.username }}!
+        </p>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Notifications -->
+        <div class="stat-card rounded-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-bell text-white text-xl"></i>
+                </div>
+                <span class="text-3xl font-bold text-blue-600">{{ stats.total_notifications }}</span>
+            </div>
+            <h3 class="text-gray-700 dark:text-gray-300 font-semibold">Jami xabarlar</h3>
+        </div>
+        
+        <!-- Unread Notifications -->
+        <div class="stat-card rounded-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-envelope text-white text-xl"></i>
+                </div>
+                <span class="text-3xl font-bold text-red-600">{{ stats.unread_notifications }}</span>
+            </div>
+            <h3 class="text-gray-700 dark:text-gray-300 font-semibold">O'qilmagan xabarlar</h3>
+        </div>
+        
+        <!-- Total Bookings -->
+        <div class="stat-card rounded-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-calendar-check text-white text-xl"></i>
+                </div>
+                <span class="text-3xl font-bold text-green-600">{{ bookings_stats.total_bookings }}</span>
+            </div>
+            <h3 class="text-gray-700 dark:text-gray-300 font-semibold">Jami navbatlar</h3>
+        </div>
+        
+        <!-- Upcoming Bookings -->
+        <div class="stat-card rounded-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-white text-xl"></i>
+                </div>
+                <span class="text-3xl font-bold text-purple-600">{{ bookings_stats.upcoming_bookings }}</span>
+            </div>
+            <h3 class="text-gray-700 dark:text-gray-300 font-semibold">Kutilayotgan navbatlar</h3>
+        </div>
+    </div>
+    
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Notifications -->
+        <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">
+                    <i class="fas fa-bell mr-2 text-purple-600"></i>
+                    So'nggi xabarlar
+                </h2>
+                <a href="/api/v1/notifications/" class="text-purple-600 hover:text-purple-700 text-sm">
+                    Barchasini ko'rish <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            
+            {% if stats.recent_notifications %}
+                <div class="space-y-3">
+                    {% for notification in stats.recent_notifications %}
+                        <div class="notification-item {% if not notification.is_read %}unread{% endif %} p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 mr-2">
+                                            {{ notification.get_notification_type_display }}
+                                        </span>
+                                        {% if not notification.is_read %}
+                                            <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                        {% endif %}
+                                    </div>
+                                    <h3 class="font-semibold mb-1">{{ notification.title }}</h3>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ notification.message|truncatewords:20 }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-500 mt-2">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        {{ notification.created_at|timesince }} oldin
+                                    </p>
+                                </div>
+                                {% if notification.action_url %}
+                                    <a href="{{ notification.action_url }}" class="ml-4 text-purple-600 hover:text-purple-700">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-600 dark:text-gray-400">Hozircha xabarlar yo'q</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Quick Actions & Info -->
+        <div class="space-y-6">
+            <!-- Quick Actions -->
+            <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">
+                    <i class="fas fa-bolt mr-2 text-purple-600"></i>
+                    Tez amallar
+                </h2>
+                <div class="space-y-3">
+                    <a href="/api/food/" class="block w-full px-4 py-3 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg text-center transition-all">
+                        <i class="fas fa-utensils mr-2"></i>Ovqatlanish joylari
+                    </a>
+                    <a href="/api/beauty/" class="block w-full px-4 py-3 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white rounded-lg text-center transition-all">
+                        <i class="fas fa-cut mr-2"></i>Go'zallik salonlari
+                    </a>
+                    <a href="/api/medical/" class="block w-full px-4 py-3 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white rounded-lg text-center transition-all">
+                        <i class="fas fa-tooth mr-2"></i>Tibbiy klinikalar
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Account Info -->
+            <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">
+                    <i class="fas fa-user mr-2 text-purple-600"></i>
+                    Hisob ma'lumotlari
+                </h2>
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Foydalanuvchi nomi</p>
+                        <p class="font-semibold">{{ user.username }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Email</p>
+                        <p class="font-semibold">{{ user.email }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Ro'yxatdan o'tgan sana</p>
+                        <p class="font-semibold">{{ user.date_joined|date:"d.m.Y" }}</p>
+                    </div>
+                    <a href="/admin/" class="block w-full mt-4 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-center transition-all">
+                        <i class="fas fa-cog mr-2"></i>Sozlamalar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Mark notifications as read on click
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const notificationId = this.dataset.notificationId;
+            if (notificationId && !this.classList.contains('read')) {
+                // Mark as read via API
+                fetch(`/api/v1/notifications/${notificationId}/mark_read/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                }).then(response => {
+                    if (response.ok) {
+                        this.classList.remove('unread');
+                        this.classList.add('read');
+                    }
+                });
+            }
+        });
+    });
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}
+
